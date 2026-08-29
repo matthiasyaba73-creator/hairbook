@@ -1,0 +1,28 @@
+# Environnement
+.env
+.env.backup
+.env.production
+
+# Dépendances
+/vendor
+/node_modules
+
+# Cache
+/storage/*.key
+/storage/framework/*
+/storage/logs/*
+
+# Assets compilés
+/public/build
+/public/hot
+/public/storage
+
+# IDE
+/.vscode
+/.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
