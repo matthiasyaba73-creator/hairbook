@@ -1,69 +1,28 @@
-<!-- resources/views/admin/login.blade.php -->
 @extends('layouts.app')
 
-@section('title', 'Connexion admin - HairBook')
+@section('title', 'Connexion admin — HairBook')
 
 @section('content')
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card border-0 shadow-lg">
-                <div class="card-header bg-[#0B1020] text-white text-center py-3">
-                    <i class="bi bi-shield-lock fs-3"></i>
-                    <h4 class="mb-0 mt-2 font-playfair">Accès administrateur</h4>
-                </div>
-                <div class="card-body p-4">
-                    @if(session('error'))
-                        <div class="alert alert-danger">{{ session('error') }}</div>
-                    @endif
+<section class="hb-container py-5">
+    <div class="booking-card mx-auto overflow-hidden" style="max-width:560px">
+        <div class="booking-card-head text-center">
+            <span class="trust-icon mx-auto mb-2"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+            <span class="hb-eyebrow">Espace sécurisé</span>
+            <h1 class="h3 mb-0 mt-2">Connexion administrateur</h1>
+        </div>
+        <div class="booking-card-body">
+            @if(session('error'))<div class="alert alert-danger" role="alert">{{ session('error') }}</div>@endif
+            @if($errors->any())<div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>@endif
 
-                    <form method="POST" action="{{ route('admin.verify') }}">
-                        @csrf
-
-                        <!-- Nom -->
-                        <div class="mb-3">
-                            <label class="form-label font-poppins fw-medium">Nom</label>
-                            <input type="text" name="last_name" class="form-control form-control-lg" 
-                                   placeholder="Votre nom" required>
-                        </div>
-
-                        <!-- Postnom -->
-                        <div class="mb-3">
-                            <label class="form-label font-poppins fw-medium">Postnom</label>
-                            <input type="text" name="first_name" class="form-control form-control-lg" 
-                                   placeholder="Votre postnom" required>
-                        </div>
-
-                        <!-- Mot de passe -->
-                        <div class="mb-3">
-                            <label class="form-label font-poppins fw-medium">Mot de passe</label>
-                            <input type="password" name="password" class="form-control form-control-lg" 
-                                   placeholder="Entrez le mot de passe" required>
-                        </div>
-
-                        <button type="submit" class="btn btn-gold w-100 py-2 rounded-pill fw-semibold" 
-                                style="background: #D4A85A; color: #0B1020; border: none;">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>
-                            Se connecter
-                        </button>
-                    </form>
-
-                    <div class="text-center mt-3">
-                        <small class="text-muted">Contactez l'administrateur si vous avez perdu vos identifiants.</small>
-                    </div>
-                </div>
-            </div>
+            <form method="POST" action="{{ route('admin.verify') }}">
+                @csrf
+                <div class="mb-3"><label for="last_name" class="form-label">Nom</label><input id="last_name" type="text" name="last_name" value="{{ old('last_name') }}" class="form-control" autocomplete="family-name" required></div>
+                <div class="mb-3"><label for="first_name" class="form-label">Postnom</label><input id="first_name" type="text" name="first_name" value="{{ old('first_name') }}" class="form-control" autocomplete="given-name" required></div>
+                <div class="mb-4"><label for="password" class="form-label">Mot de passe</label><input id="password" type="password" name="password" class="form-control" autocomplete="current-password" required></div>
+                <button type="submit" class="hb-btn w-100"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Se connecter</button>
+            </form>
+            <p class="text-muted small text-center mt-3 mb-0">Contactez l’administrateur si vous avez perdu vos identifiants.</p>
         </div>
     </div>
-</div>
-
-<style>
-    .font-playfair { font-family: 'Playfair Display', serif; }
-    .font-poppins { font-family: 'Poppins', sans-serif; }
-    .btn-gold:hover {
-        background: #C99743 !important;
-        transform: translateY(-2px);
-        transition: all 0.3s;
-    }
-</style>
+</section>
 @endsection

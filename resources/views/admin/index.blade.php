@@ -1,95 +1,58 @@
 @extends('layouts.app')
 
-@section('title', 'Administration - HairBook')
+@section('title', 'Administration — HairBook')
 
 @section('content')
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="font-playfair">📋 Administration</h1>
-      <form action="{{ route('admin.logout') }}" method="POST" style="display: inline;">
-    @csrf
-    <button type="submit" class="btn btn-danger">
-        <i class="bi bi-box-arrow-right"></i> Déconnexion
-    </button>
-</form>
-        <form id="logout-form" action="{{ route('admin.logout') }}" method="POST" style="display: none;">
+<section class="container-fluid px-3 px-lg-4 py-4">
+    <div class="admin-page-title">
+        <div><span class="hb-eyebrow">Espace sécurisé</span><h1 class="h2 mb-0 mt-2">Tableau de bord</h1><p class="text-muted mb-0 mt-1">Connecté en tant que {{ Session::get('admin_name') }}</p></div>
+        <form action="{{ route('admin.logout') }}" method="POST">
             @csrf
+            <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> Déconnexion</button>
         </form>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
+    @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
 
-    <div class="row">
-        <!-- Demandes en attente -->
-        <div class="col-md-6">
-            <div class="card shadow-sm">
-                <div class="card-header bg-warning text-dark">
-                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Demandes en attente</h5>
-                </div>
+    <div class="row g-4">
+        <div class="col-xl-6">
+            <section class="card h-100">
+                <div class="card-header py-3"><h2 class="h5 mb-0"><i class="bi bi-hourglass-split me-2" aria-hidden="true"></i>Demandes en attente</h2></div>
                 <div class="card-body">
                     @forelse($pending as $appointment)
-                    <div class="border-bottom pb-3 mb-3">
-                        <p class="mb-0"><strong>{{ $appointment->client_name }}</strong></p>
-                        <p class="text-muted small mb-0">📧 {{ $appointment->client_email }}</p>
-                        <p class="text-muted small mb-0">✂️ {{ $appointment->service->name }}</p>
-                        <p class="text-muted small mb-2">📅 {{ $appointment->date }} à {{ $appointment->time }}</p>
-                        <div class="btn-group">
-                            <form action="{{ route('admin.confirm', $appointment->id) }}" method="POST" class="d-inline">
-                                @csrf
-                                <button type="submit" class="btn btn-success btn-sm">
-                                    <i class="bi bi-check-circle"></i> Confirmer
-                                </button>
-                            </form>
-                            <form action="{{ route('admin.cancel', $appointment->id) }}" method="POST" class="d-inline">
-                                @csrf
-                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Annuler ce rendez-vous ?')">
-                                    <i class="bi bi-x-circle"></i> Annuler
-                                </button>
-                            </form>
-                        </div>
-                    </div>
+                        <article class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start gap-3"><strong>{{ $appointment->client_name }}</strong><span class="status-pill">En attente</span></div>
+                            <p class="text-muted small mb-1 mt-2"><i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ $appointment->client_email }}</p>
+                            <p class="text-muted small mb-1"><i class="bi bi-scissors me-1" aria-hidden="true"></i>{{ $appointment->service->name }}</p>
+                            <p class="text-muted small mb-3"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ $appointment->date }} à {{ $appointment->time }}</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <form action="{{ route('admin.confirm', $appointment->id) }}" method="POST">@csrf<button type="submit" class="btn btn-success btn-sm"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Confirmer</button></form>
+                                <form action="{{ route('admin.cancel', $appointment->id) }}" method="POST">@csrf<button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Annuler ce rendez-vous ?')"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>Refuser</button></form>
+                            </div>
+                        </article>
                     @empty
-                    <p class="text-muted">Aucune demande en attente</p>
+                        <div class="text-center py-4"><span class="trust-icon mx-auto mb-3"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span><p class="text-muted mb-0">Aucune demande en attente.</p></div>
                     @endforelse
                 </div>
-            </div>
+            </section>
         </div>
 
-        <!-- Rendez-vous confirmés -->
-        <div class="col-md-6">
-            <div class="card shadow-sm">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0"><i class="bi bi-check-circle-fill"></i> Rendez-vous confirmés</h5>
-                </div>
+        <div class="col-xl-6">
+            <section class="card h-100">
+                <div class="card-header py-3"><h2 class="h5 mb-0"><i class="bi bi-calendar-x me-2" aria-hidden="true"></i>Demandes annulées</h2></div>
                 <div class="card-body">
-                    @forelse($confirmed as $appointment)
-                    <div class="border-bottom pb-3 mb-3">
-                        <p class="mb-0"><strong>{{ $appointment->client_name }}</strong></p>
-                        <p class="text-muted small mb-0">📧 {{ $appointment->client_email }}</p>
-                        <p class="text-muted small mb-0">✂️ {{ $appointment->service->name }}</p>
-                        <p class="text-muted small mb-2">📅 {{ $appointment->date }} à {{ $appointment->time }}</p>
-                        <span class="badge bg-success">✅ Confirmé</span>
-                        <a href="{{ route('qr.verify', $appointment->id) }}" class="btn btn-sm btn-info">
-                            <i class="bi bi-qr-code"></i> QR Code
-                        </a>
-                    </div>
+                    @forelse($cancelled as $appointment)
+                        <article class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start gap-3"><strong>{{ $appointment->client_name }}</strong><span class="status-pill">Annulé</span></div>
+                            <p class="text-muted small mb-1 mt-2"><i class="bi bi-scissors me-1" aria-hidden="true"></i>{{ $appointment->service->name }}</p>
+                            <p class="text-muted small mb-2"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ $appointment->date }} à {{ $appointment->time }}</p>
+                        </article>
                     @empty
-                    <p class="text-muted">Aucun rendez-vous confirmé</p>
+                        <div class="text-center py-4"><span class="trust-icon mx-auto mb-3"><i class="bi bi-calendar2" aria-hidden="true"></i></span><p class="text-muted mb-0">Aucune demande annulée.</p></div>
                     @endforelse
                 </div>
-            </div>
+            </section>
         </div>
     </div>
-</div>
-<!-- Dans admin/index.blade.php -->
-<div class="mb-4">
-    <h1 class="font-playfair">📋 Administration</h1>
-    <p class="text-muted">Connecté en tant que <strong>{{ Session::get('admin_name') }}</strong></p>
-</div>
-
-<style>
-    .font-playfair { font-family: 'Playfair Display', serif; }
-</style>
+</section>
 @endsection
